@@ -1,0 +1,78 @@
+---
+import '../../styles/global.css';
+import { activeLanguages, defaultLang, languages } from '../../i18n/ui';
+
+const supported = [...activeLanguages];
+const langMap = Object.fromEntries(supported.map((lang) => [lang, languages[lang]]));
+const redirectScript = `
+  const storageKey = 'helvetikaframe:lang';
+  const supported = new Set(${JSON.stringify(supported)});
+  const fallback = ${JSON.stringify(defaultLang)};
+
+  function detectLang() {
+    const saved = localStorage.getItem(storageKey);
+    if (saved && supported.has(saved)) {
+      return saved;
+    }
+
+    const browserLangs = [navigator.language, ...(navigator.languages ?? [])]
+      .filter(Boolean)
+      .map((value) => value.toLowerCase().split('-')[0]);
+
+    for (const candidate of browserLangs) {
+      if (supported.has(candidate)) {
+        return candidate;
+      }
+    }
+
+    return fallback;
+  }
+
+  const preferred = detectLang();
+  const primaryLink = document.querySelector('[data-primary-preview]');
+  if (primaryLink instanceof HTMLAnchorElement) {
+    primaryLink.href = '/' + preferred + '/';
+    primaryLink.dataset.lang = preferred;
+  }
+`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Preview · Helvetika Frame</title>
+    <meta name="robots" content="noindex,nofollow" />
+  </head>
+  <body>
+    <main class="flex min-h-screen items-center">
+      <section class="swiss-container w-full py-16 sm:py-24">
+        <p class="meta-label">Preview</p>
+        <h1 class="mt-5 max-w-[12ch] font-display text-[clamp(2.5rem,8vw,5rem)] font-medium leading-[0.96] tracking-[-0.045em]">
+          The full site is available here.
+        </h1>
+        <p class="prose-measure mt-6 text-text-secondary">
+          Use your saved language, or jump directly to a specific edition.
+        </p>
+        <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <a href={`/${defaultLang}/`} class="btn-text" data-primary-preview>
+            Open preview
+          </a>
+          <a href="/" class="btn-quiet">Back</a>
+        </div>
+
+        <div class="mt-12 flex flex-wrap gap-4 border-t border-border-subtle pt-6">
+          {
+            supported.map((lang) => (
+              <a href={`/${lang}/`} class="btn-quiet" hreflang={lang} lang={lang}>
+                {lang.toUpperCase()} · {langMap[lang]}
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </main>
+    <script is:inline set:html={redirectScript}></script>
+  </body>
+</html>

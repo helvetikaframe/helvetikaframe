@@ -7,7 +7,7 @@ interface Props {
   email?: string;
 }
 
-const { lang, email = 'studio@helvetikaframe.ch' } = Astro.props;
+const { lang, email = 'helvetikaframe@gmail.com' } = Astro.props;
 const t = useTranslations(lang);
 
 const routes = [
@@ -138,7 +138,7 @@ const routes = [
       const honeypot = (form.elements.namedItem('company_website') as HTMLInputElement)?.value;
       if (honeypot) return;
 
-      const emailTo = form.getAttribute('data-email') ?? 'studio@helvetikaframe.ch';
+      const emailTo = form.getAttribute('data-email') ?? 'helvetikaframe@gmail.com';
       const data = new FormData(form);
       const name = String(data.get('name') ?? '').trim();
       const email = String(data.get('email') ?? '').trim();
