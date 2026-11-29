@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProductionCard from '../../../components/ProductionCard.astro';
+import { activeLanguages, type ActiveLang } from '../../../i18n/ui';
+import { isActiveLang, useTranslations } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return activeLanguages.map((lang) => ({ params: { lang } }));
+}
+
+const { lang: langParam } = Astro.params;
+if (!langParam || !isActiveLang(langParam)) {
+  return Astro.redirect('/en/');
+}
+const lang = langParam as ActiveLang;
+const t = useTranslations(lang);
+
+const productions = (await getCollection('productions', ({ data }) => data.lang === lang)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const featured = productions.filter((p) => p.data.featured);
+const rest = productions.filter((p) => !p.data.featured);
+---
+
+<BaseLayout lang={lang} title={t('productions.title')} description={t('productions.lede')}>
+  <section class="border-b border-border-subtle">
+    <div class="swiss-container py-16 sm:py-24">
+      <h1 class="font-display text-4xl font-medium tracking-[-0.035em] sm:text-5xl">
+        {t('productions.title')}
+      </h1>
+      <p class="prose-measure mt-6 text-text-secondary">{t('productions.lede')}</p>
+    </div>
+  </section>
+
+  {
+    featured.length > 0 && (
+      <section class="border-b border-border-subtle">
+        <div class="swiss-container py-14 sm:py-20">
+          <p class="meta-label mb-10">{t('productions.featured')}</p>
+          <div class="grid gap-14">
+            {featured.map((p) => (
+              <ProductionCard production={p} lang={lang} featured />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section>
+    <div class="swiss-container py-14 sm:py-20">
+      <p class="meta-label mb-10">{t('productions.upcoming')}</p>
+      {
+        rest.length > 0 ? (
+          <div class="grid gap-12 md:grid-cols-2 md:gap-x-10 md:gap-y-14">
+            {rest.map((p) => (
+              <ProductionCard production={p} lang={lang} />
+            ))}
+          </div>
+        ) : (
+          <p class="text-[0.9375rem] text-text-secondary">{t('productions.empty')}</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

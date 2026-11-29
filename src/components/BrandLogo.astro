@@ -1,0 +1,33 @@
+---
+interface Props {
+  class?: string;
+  compact?: boolean;
+}
+
+const { class: className = '', compact = false } = Astro.props;
+---
+
+<span class:list={['inline-flex items-center gap-2.5 text-text-primary', className]}>
+  <svg
+    class="shrink-0"
+    width={compact ? '18' : '22'}
+    height={compact ? '18' : '22'}
+    viewBox="0 0 22 22"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <path d="M1 6V1H6" stroke="currentColor" stroke-width="1.1" />
+    <path d="M16 1H21V6" stroke="currentColor" stroke-width="1.1" />
+    <path d="M21 16V21H16" stroke="currentColor" stroke-width="1.1" />
+    <path d="M6 21H1V16" stroke="currentColor" stroke-width="1.1" />
+  </svg>
+  <span
+    class:list={[
+      'font-display font-medium tracking-[-0.03em]',
+      compact ? 'text-[0.8125rem] leading-none' : 'text-sm leading-none sm:text-[0.9375rem]',
+    ]}
+  >
+    Helvetika Frame
+  </span>
+</span>

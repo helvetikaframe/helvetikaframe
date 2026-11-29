@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { ActiveLang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  production: CollectionEntry<'productions'>;
+  lang: ActiveLang;
+}
+
+const { production, lang } = Astro.props;
+const t = useTranslations(lang);
+const d = production.data;
+
+const rows: { label: string; value?: string }[] = [
+  { label: t('specs.year'), value: String(d.year) },
+  { label: t('specs.duration'), value: d.duration },
+  { label: t('specs.format'), value: d.format },
+  { label: t('specs.aspect'), value: d.aspectRatio },
+  { label: t('specs.language'), value: d.language },
+  { label: t('specs.country'), value: d.country },
+  { label: t('specs.director'), value: d.director },
+  { label: t('specs.producer'), value: d.producer },
+  { label: t('specs.cinematographer'), value: d.cinematographer },
+  { label: t('specs.editor'), value: d.editor },
+  { label: t('specs.genre'), value: d.genre.length ? d.genre.join(', ') : undefined },
+].filter((row) => Boolean(row.value));
+---
+
+<section aria-labelledby="tech-specs-heading">
+  <h2 id="tech-specs-heading" class="meta-label mb-5">{t('specs.title')}</h2>
+  <dl class="divide-y divide-border-subtle border-y border-border-subtle">
+    {
+      rows.map((row) => (
+        <div class="grid grid-cols-[minmax(7rem,38%)_1fr] gap-4 py-3 text-[0.875rem]">
+          <dt class="text-text-secondary">{row.label}</dt>
+          <dd class="text-text-primary">{row.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

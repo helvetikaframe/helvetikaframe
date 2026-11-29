@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { activeLanguages, type ActiveLang } from '../../i18n/ui';
+import { isActiveLang, useTranslations } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return activeLanguages.map((lang) => ({ params: { lang } }));
+}
+
+const { lang: langParam } = Astro.params;
+if (!langParam || !isActiveLang(langParam)) {
+  return Astro.redirect('/en/');
+}
+const lang = langParam as ActiveLang;
+const t = useTranslations(lang);
+
+const de = lang === 'de';
+const fr = lang === 'fr';
+---
+
+<BaseLayout
+  lang={lang}
+  title={t('impressum.title')}
+  description={
+    de
+      ? 'Impressum und Anbieterkennzeichnung von Helvetika Frame (Schweiz).'
+      : fr
+        ? 'Mentions légales et identification du prestataire pour Helvetika Frame (Suisse).'
+        : 'Legal notice and provider identification for Helvetika Frame (Switzerland).'
+  }
+>
+  <section>
+    <div class="swiss-container max-w-3xl py-14 sm:py-20">
+      <h1 class="font-display text-4xl font-medium tracking-[-0.035em]">{t('impressum.title')}</h1>
+      <p class="mt-3 text-[0.8125rem] text-text-secondary">UWG Art. 3</p>
+
+      <div class="mt-12 space-y-10 text-sm leading-relaxed text-text-secondary">
+        <section>
+          <h2 class="font-display text-lg text-text-primary tracking-[-0.015em]">
+            {de ? 'Anbieterin' : fr ? 'Prestataire' : 'Provider'}
+          </h2>
+          <p class="mt-3">
+            Helvetika Frame<br />
+            [PLACEHOLDER: Forme juridique, p. ex. entreprise individuelle / Sàrl]<br />
+            [PLACEHOLDER: Rue et numéro]<br />
+            [PLACEHOLDER: NPA et localité], Suisse
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg text-text-primary tracking-[-0.015em]">
+            {de
+              ? 'Vertretungsberechtigte Person'
+              : fr
+                ? 'Personne autorisée à représenter'
+                : 'Authorised representative'}
+          </h2>
+          <p class="mt-3">[PLACEHOLDER: Vor- und Nachname der verantwortlichen Person]</p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg text-text-primary tracking-[-0.015em]">
+            {de ? 'Kontakt' : fr ? 'Contact' : 'Contact'}
+          </h2>
+          <p class="mt-3">
+            E-Mail: <a class="editorial-link" href="mailto:studio@helvetikaframe.ch"
+              >studio@helvetikaframe.ch</a
+            ><br />
+            {de ? 'Telefon' : fr ? 'Téléphone' : 'Phone'}: [PLACEHOLDER: +41 …]
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg text-text-primary tracking-[-0.015em]">
+            {de
+              ? 'Handelsregister / UID'
+              : fr
+                ? 'Registre du commerce / N° d’UID'
+                : 'Commercial register / UID'}
+          </h2>
+          <p class="mt-3">
+            {de
+              ? 'UID-Nummer'
+              : fr
+                ? 'Numéro d’UID'
+                : 'UID number'}: [PLACEHOLDER: CHE-XXX.XXX.XXX]<br />
+            {de
+              ? 'Handelsregisteramt'
+              : fr
+                ? 'Office du registre du commerce'
+                : 'Register office'}: [PLACEHOLDER: falls eingetragen]
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg text-text-primary tracking-[-0.015em]">
+            {de
+              ? 'Haftungsausschluss'
+              : fr
+                ? 'Clause de non-responsabilité'
+                : 'Disclaimer'}
+          </h2>
+          <p class="mt-3">
+            {
+              de
+                ? 'Die Inhalte dieser Website wurden mit Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte wird keine Gewähr übernommen. Verlinkte externe Inhalte liegen ausserhalb unseres Verantwortungsbereichs.'
+                : fr
+                  ? 'Les contenus de ce site ont été préparés avec soin. Aucune garantie n’est donnée quant à l’exactitude, l’exhaustivité ou l’actualité. Les contenus externes liés relèvent de la responsabilité de leurs auteurs.'
+                  : 'The content of this website has been prepared with care. No warranty is given as to accuracy, completeness, or currency. Linked external content lies outside our responsibility.'
+            }
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg text-text-primary tracking-[-0.015em]">
+            {de ? 'Urheberrecht' : fr ? 'Droits d’auteur' : 'Copyright'}
+          </h2>
+          <p class="mt-3">
+            {
+              de
+                ? 'Texte, Bilder und sonstige Werke auf dieser Website unterliegen dem Urheberrecht. Nutzung nur mit ausdrücklicher Zustimmung von Helvetika Frame, soweit nicht gesetzlich anders erlaubt.'
+                : fr
+                  ? 'Les textes, images et autres éléments de ce site sont protégés par le droit d’auteur. Toute utilisation nécessite une autorisation expresse de Helvetika Frame, sauf lorsque la loi l’autorise autrement.'
+                  : 'Texts, images, and other works on this website are protected by copyright. Use requires express permission from Helvetika Frame, except where otherwise permitted by law.'
+            }
+          </p>
+        </section>
+
+        <p class="meta-label pt-4">
+          {
+            de
+              ? 'Platzhalter ersetzen vor dem öffentlichen Launch.'
+              : fr
+                ? 'Remplacez les champs entre crochets avant le lancement public.'
+                : 'Replace placeholders before public launch.'
+          }
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

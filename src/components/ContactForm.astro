@@ -1,0 +1,170 @@
+---
+import type { ActiveLang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: ActiveLang;
+  email?: string;
+}
+
+const { lang, email = 'studio@helvetikaframe.ch' } = Astro.props;
+const t = useTranslations(lang);
+
+const routes = [
+  { value: 'commission', label: t('contact.route.commission') },
+  { value: 'coproduction', label: t('contact.route.copro') },
+] as const;
+---
+
+<form
+  class="contact-form grid gap-7"
+  data-contact-form
+  data-email={email}
+  novalidate
+>
+  <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+    <label>
+      {t('contact.form.honeypot')}
+      <input type="text" name="company_website" tabindex="-1" autocomplete="off" />
+    </label>
+  </div>
+
+  <div class="grid gap-7 sm:grid-cols-2">
+    <div class="grid gap-2">
+      <label for="name" class="text-[0.8125rem] text-text-secondary">
+        {t('contact.form.name')}
+      </label>
+      <input
+        id="name"
+        name="name"
+        type="text"
+        required
+        autocomplete="name"
+        class="field"
+      />
+    </div>
+    <div class="grid gap-2">
+      <label for="email" class="text-[0.8125rem] text-text-secondary">
+        {t('contact.form.email')}
+      </label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+        class="field"
+      />
+    </div>
+  </div>
+
+  <div class="grid gap-2">
+    <label for="organisation" class="text-[0.8125rem] text-text-secondary"
+      >{t('contact.form.organisation')}</label
+    >
+    <input
+      id="organisation"
+      name="organisation"
+      type="text"
+      autocomplete="organization"
+      class="field"
+    />
+  </div>
+
+  <fieldset class="grid gap-3 border-0 p-0">
+    <legend class="mb-1 text-[0.8125rem] text-text-secondary">{t('contact.form.route')}</legend>
+    {
+      routes.map((route, i) => (
+        <label class="flex cursor-pointer items-center gap-3 py-1">
+          <input
+            type="radio"
+            name="route"
+            value={route.value}
+            required
+            class="accent-[var(--text-primary)]"
+            checked={i === 0}
+          />
+          <span class="text-[0.9375rem] text-text-primary">{route.label}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <div class="grid gap-2">
+    <label for="message" class="text-[0.8125rem] text-text-secondary">
+      {t('contact.form.message')}
+    </label>
+    <textarea id="message" name="message" rows="6" required class="field resize-y"></textarea>
+  </div>
+
+  <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <p class="max-w-sm text-[0.8125rem] leading-relaxed text-text-secondary">
+      {t('contact.form.note')}
+    </p>
+    <button type="submit" class="btn-text self-start sm:self-auto">
+      {t('contact.form.submit')}
+    </button>
+  </div>
+</form>
+
+<style>
+  .field {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-primary);
+    padding: 0.65rem 0;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    transition: border-color 200ms var(--ease-out-editorial);
+  }
+  .field:hover {
+    border-bottom-color: color-mix(in srgb, var(--text-secondary) 60%, var(--border-subtle));
+  }
+  .field:focus {
+    outline: none;
+    border-bottom-color: var(--text-primary);
+  }
+</style>
+
+<script>
+  const form = document.querySelector('[data-contact-form]') as HTMLFormElement | null;
+  if (form) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const honeypot = (form.elements.namedItem('company_website') as HTMLInputElement)?.value;
+      if (honeypot) return;
+
+      const emailTo = form.getAttribute('data-email') ?? 'studio@helvetikaframe.ch';
+      const data = new FormData(form);
+      const name = String(data.get('name') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim();
+      const organisation = String(data.get('organisation') ?? '').trim();
+      const route = String(data.get('route') ?? '').trim();
+      const message = String(data.get('message') ?? '').trim();
+
+      if (!name || !email || !route || !message) {
+        form.reportValidity();
+        return;
+      }
+
+      const subject = encodeURIComponent(`[Helvetika Frame] ${route} — ${name}`);
+      const body = encodeURIComponent(
+        [
+          `Name: ${name}`,
+          `Email: ${email}`,
+          organisation ? `Organisation: ${organisation}` : null,
+          `Inquiry: ${route}`,
+          '',
+          message,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      );
+      window.location.href = `mailto:${emailTo}?subject=${subject}&body=${body}`;
+    });
+  }
+</script>

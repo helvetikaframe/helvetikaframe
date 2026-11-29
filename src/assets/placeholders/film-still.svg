@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 804" fill="none" role="img" aria-label="Editorial film frame placeholder">
+  <defs>
+    <linearGradient id="tone" x1="0" y1="0" x2="1920" y2="804" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1a1c22"/>
+      <stop offset="0.55" stop-color="#12141a"/>
+      <stop offset="1" stop-color="#0e1014"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="804" fill="url(#tone)"/>
+  <!-- soft horizon band — suggests landscape without illustration -->
+  <rect y="420" width="1920" height="1" fill="#262932" fill-opacity="0.7"/>
+  <rect y="0" width="1920" height="804" fill="#0d0e11" fill-opacity="0.15"/>
+</svg>

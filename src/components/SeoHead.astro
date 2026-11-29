@@ -1,0 +1,86 @@
+---
+import type { ActiveLang } from '../i18n/ui';
+import { activeLanguages, defaultLang } from '../i18n/ui';
+import { getLanguageSwitchPath } from '../i18n/utils';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: ActiveLang;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article' | 'video.other';
+  ogImage?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  lang,
+  canonicalPath,
+  ogType = 'website',
+  ogImage = '/og-default.svg',
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://helvetikaframe.ch');
+const path =
+  canonicalPath ??
+  Astro.url.pathname;
+const canonical = new URL(path, site).href;
+const absoluteOg = new URL(ogImage, site).href;
+const pageTitle = title.includes('Helvetika Frame')
+  ? title
+  : `${title} · Helvetika Frame`;
+
+const alternates = activeLanguages.map((l) => ({
+  lang: l,
+  href: new URL(getLanguageSwitchPath(Astro.url, l), site).href,
+}));
+const xDefault = new URL(getLanguageSwitchPath(Astro.url, defaultLang), site).href;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{pageTitle}</title>
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex,nofollow" />}
+<link rel="canonical" href={canonical} />
+{
+  alternates.map(({ lang: hreflang, href }) => (
+    <link rel="alternate" hreflang={hreflang} href={href} />
+  ))
+}
+<link rel="alternate" hreflang="x-default" href={xDefault} />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content="Helvetika Frame" />
+<meta
+  property="og:locale"
+  content={
+    lang === 'de' ? 'de_CH' : lang === 'fr' ? 'fr_CH' : 'en_GB'
+  }
+/>
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={absoluteOg} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={absoluteOg} />
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#0D0E11" />
+
+{
+  jsonLd && (
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(Array.isArray(jsonLd) ? jsonLd : jsonLd)}
+    />
+  )
+}

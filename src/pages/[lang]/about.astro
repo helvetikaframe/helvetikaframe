@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { activeLanguages, type ActiveLang } from '../../i18n/ui';
+import { getLocalizedPath, isActiveLang, useTranslations } from '../../i18n/utils';
+import { siteImages } from '../../lib/images';
+
+export function getStaticPaths() {
+  return activeLanguages.map((lang) => ({ params: { lang } }));
+}
+
+const { lang: langParam } = Astro.params;
+if (!langParam || !isActiveLang(langParam)) {
+  return Astro.redirect('/en/');
+}
+const lang = langParam as ActiveLang;
+const t = useTranslations(lang);
+
+const copy =
+  lang === 'de'
+    ? {
+        manifestoTitle: 'Manifest',
+        manifesto: [
+          'Helvetika Frame ist ein unabhängiges Studio für Dokumentarfilm und visuelles Erzählen mit Sitz in der Schweiz. Wir arbeiten founder-geführt, schlank und nah am Material — ohne Agentur­rhetorik und ohne den Anspruch, jedes Genre zu bedienen.',
+          'Unser Massstab ist editorial: Recherche vor Effekt, Präsenz vor Inszenierung, natürliche Lichtführung vor künstlicher Dramatik. Ein Film verdient seine Form; er wird ihr nicht übergestülpt.',
+          'Die Schweiz ist kein Branding-Label, sondern Arbeitskontext: Mehrsprachigkeit, institutionelle Sorgfalt, Nähe zu europäischen Koproduktions­wegen — und die Pflicht, klar und zurückhaltend zu kommunizieren.',
+        ],
+        modelTitle: 'Arbeitsmodell',
+        model: [
+          {
+            title: 'Founder-geführt',
+            body: 'Entscheidungen bleiben nah an Regie und Produktion. Keine aufgeblähte Hierarchie zwischen Idee und Ausführung.',
+          },
+          {
+            title: 'Ein Film nach dem anderen',
+            body: 'Die Single-Flagship-Logik schützt Fokus und Qualität. Neue Titel entstehen, wenn sie bereit sind — nicht wenn der Kalender es verlangt.',
+          },
+          {
+            title: 'Partnerschaften mit Mass',
+            body: 'Koproduktion, Crew und Auftraggeberinnen werden nach Passung gewählt: ethisch, editorisch, praktisch.',
+          },
+        ],
+        baseTitle: 'Standort Schweiz',
+        base: 'Von hier aus entwickeln, drehen und liefern wir — mit Blick auf europäische Archive, Institutionen und Vertriebswege. Rechtliche Angaben finden sich im Impressum.',
+      }
+    : lang === 'fr'
+      ? {
+          manifestoTitle: 'Manifeste',
+          manifesto: [
+            'Helvetika Frame est un studio indépendant dédié au cinéma documentaire et au récit visuel, basé en Suisse. Nous travaillons de manière fondatrice, avec légèreté, au plus près de la matière — sans rhétorique d’agence et sans prétendre couvrir tous les genres.',
+            'Notre boussole est éditoriale : la recherche avant l’effet, la présence avant la mise en scène, la lumière naturelle avant le drame fabriqué. Un film trouve sa forme ; il ne s’agit pas de l’appliquer.',
+            'La Suisse n’est pas un label de branding, mais un contexte de travail : pratique multilingue, attention institutionnelle, proximité des routes de coproduction européennes — et une obligation de communiquer avec clarté, sans inflation.',
+          ],
+          modelTitle: 'Notre méthode',
+          model: [
+            {
+              title: 'Pilotage par la fondatrice',
+              body: 'Les décisions restent proches de la direction et de la production. Pas de hiérarchie gonflée entre l’idée et l’exécution.',
+            },
+            {
+              title: 'Un film à la fois',
+              body: 'Le modèle du film phare protège le focus et l’exigence. De nouveaux titres naissent quand ils sont prêts — pas quand le calendrier l’exige.',
+            },
+            {
+              title: 'Partenariats mesurés',
+              body: 'Coproductions, équipes et commanditaires choisis pour leur adéquation : éthique, éditoriale et pratique.',
+            },
+          ],
+          baseTitle: 'Basé en Suisse',
+          base: 'Depuis ici, nous développons, tournons et livrons — avec accès aux archives, institutions et circuits de diffusion en Europe. Les mentions légales se trouvent dans les Mentions légales.',
+        }
+      : {
+          manifestoTitle: 'Manifesto',
+          manifesto: [
+            'Helvetika Frame is an independent studio for documentary cinema and visual storytelling based in Switzerland. We work founder-led, lean, and close to the material — without agency rhetoric and without claiming every genre as our own.',
+            'Our standard is editorial: research before effect, presence before staging, natural light before manufactured drama. A film earns its form; form is not applied to it.',
+            'Switzerland is not a branding badge. It is a working context: multilingual practice, institutional care, proximity to European co-production routes — and an obligation to communicate clearly and without inflation.',
+          ],
+          modelTitle: 'How we work',
+          model: [
+            {
+              title: 'Founder-led',
+              body: 'Decisions stay close to direction and production. No inflated hierarchy between idea and execution.',
+            },
+            {
+              title: 'One film at a time',
+              body: 'The single-flagship model protects focus and craft. New titles appear when they are ready — not when a calendar demands volume.',
+            },
+            {
+              title: 'Measured partnerships',
+              body: 'Co-producers, crew, and commissioners are chosen for fit: ethical, editorial, practical.',
+            },
+          ],
+          baseTitle: 'Based in Switzerland',
+          base: 'From here we develop, shoot, and deliver — with access to European archives, institutions, and distribution routes. Legal particulars are in the Impressum.',
+        };
+---
+
+<BaseLayout lang={lang} title={t('about.title')} description={t('about.lede')}>
+  <section class="border-b border-border-subtle">
+    <div class="swiss-container py-16 sm:py-24">
+      <h1 class="max-w-[14ch] font-display text-4xl font-medium tracking-[-0.035em] sm:text-5xl">
+        {t('about.title')}
+      </h1>
+      <p class="prose-measure mt-6 text-text-secondary">{t('about.lede')}</p>
+    </div>
+  </section>
+
+  <section class="border-b border-border-subtle" aria-hidden="true">
+    <div class="max-h-[52vh] overflow-hidden">
+      <Image
+        src={siteImages.switzerland}
+        alt=""
+        class="h-[52vh] w-full object-cover"
+        widths={[960, 1440, 2000]}
+        sizes="100vw"
+        loading="eager"
+      />
+    </div>
+  </section>
+
+  <section class="border-b border-border-subtle">
+    <div class="swiss-container grid gap-10 py-16 sm:grid-cols-12 sm:py-24">
+      <div class="sm:col-span-4">
+        <h2 class="font-display text-xl font-medium tracking-[-0.02em]">
+          {copy.manifestoTitle}
+        </h2>
+      </div>
+      <div class="prose-measure space-y-5 text-text-secondary sm:col-span-7 sm:col-start-6">
+        {copy.manifesto.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-b border-border-subtle">
+    <div class="swiss-container py-16 sm:py-24">
+      <h2 class="font-display text-xl font-medium tracking-[-0.02em]">{copy.modelTitle}</h2>
+      <ul class="mt-10 divide-y divide-border-subtle border-y border-border-subtle">
+        {
+          copy.model.map((item) => (
+            <li class="grid gap-3 py-8 sm:grid-cols-12 sm:gap-8">
+              <h3 class="font-display text-base font-medium tracking-[-0.015em] sm:col-span-4">
+                {item.title}
+              </h3>
+              <p class="text-[0.9375rem] leading-relaxed text-text-secondary sm:col-span-7 sm:col-start-6">
+                {item.body}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="swiss-container grid gap-10 py-16 sm:grid-cols-12 sm:items-center sm:py-24">
+      <div class="overflow-hidden sm:col-span-5">
+        <Image
+          src={siteImages.archive}
+          alt=""
+          class="aspect-[4/3] w-full object-cover"
+          widths={[480, 720, 960]}
+          sizes="(min-width: 640px) 40vw, 100vw"
+          loading="lazy"
+        />
+      </div>
+      <div class="sm:col-span-6 sm:col-start-7">
+        <h2 class="font-display text-xl font-medium tracking-[-0.02em]">{copy.baseTitle}</h2>
+        <p class="prose-measure mt-5 text-text-secondary">{copy.base}</p>
+        <div class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+          <a href={getLocalizedPath(lang, 'contact')} class="btn-text">{t('nav.contact')}</a>
+          <a href={getLocalizedPath(lang, 'impressum')} class="btn-quiet"
+            >{t('footer.impressum')}</a
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

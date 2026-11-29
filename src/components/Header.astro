@@ -1,0 +1,174 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import type { ActiveLang } from '../i18n/ui';
+import { activeLanguages } from '../i18n/ui';
+import { getLocalizedPath, getLanguageSwitchPath, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: ActiveLang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const currentPath = Astro.url.pathname;
+
+const links = [
+  { href: getLocalizedPath(lang, 'productions'), label: t('nav.productions') },
+  { href: getLocalizedPath(lang, 'services'), label: t('nav.services') },
+  { href: getLocalizedPath(lang, 'about'), label: t('nav.about') },
+  { href: getLocalizedPath(lang, 'contact'), label: t('nav.contact') },
+] as const;
+
+function isActive(href: string): boolean {
+  return currentPath === href || currentPath.startsWith(href);
+}
+---
+
+<header class="sticky top-0 z-50 border-b border-border-subtle bg-bg-primary" data-current-lang={lang}>
+  <div class="swiss-container flex h-14 items-center justify-between gap-4 sm:h-16">
+    <a
+      href={getLocalizedPath(lang)}
+      class="no-underline hover:opacity-75"
+      aria-label={t('site.name')}
+    >
+      <BrandLogo compact />
+    </a>
+
+    <nav class="hidden items-center gap-7 md:flex" aria-label="Primary">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class:list={[
+              'text-[0.8125rem] no-underline transition-colors duration-200',
+              isActive(link.href)
+                ? 'text-text-primary'
+                : 'text-text-secondary hover:text-text-primary',
+            ]}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <div
+        class="hidden items-center gap-1.5 text-[0.6875rem] text-text-secondary sm:flex"
+        role="navigation"
+        aria-label={t('lang.label')}
+      >
+        {
+          activeLanguages.map((l, i) => (
+            <>
+              {i > 0 && (
+                <span class="text-border-subtle" aria-hidden="true">
+                  /
+                </span>
+              )}
+              <a
+                href={getLanguageSwitchPath(Astro.url, l)}
+                class:list={[
+                  'no-underline uppercase tracking-wide transition-colors duration-200',
+                  l === lang ? 'text-text-primary' : 'hover:text-text-primary',
+                ]}
+                data-lang-switch={l}
+                hreflang={l}
+                lang={l}
+                aria-current={l === lang ? 'true' : undefined}
+              >
+                {l}
+              </a>
+            </>
+          ))
+        }
+      </div>
+
+      <button
+        type="button"
+        class="inline-flex h-9 w-9 items-center justify-center text-text-primary md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        data-menu-toggle
+      >
+        <span class="sr-only">{t('nav.menu')}</span>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.15" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-nav"
+    class="hidden border-t border-border-subtle bg-bg-primary md:hidden"
+    data-mobile-nav
+  >
+    <nav class="swiss-container flex flex-col py-3" aria-label="Mobile">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class:list={[
+              'py-3 text-base no-underline',
+              isActive(link.href) ? 'text-text-primary' : 'text-text-secondary',
+            ]}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <div class="mt-2 flex gap-4 border-t border-border-subtle pt-4 text-[0.6875rem] uppercase">
+        {
+          activeLanguages.map((l) => (
+            <a
+              href={getLanguageSwitchPath(Astro.url, l)}
+              class:list={[
+                'no-underline',
+                l === lang ? 'text-text-primary' : 'text-text-secondary',
+              ]}
+              data-lang-switch={l}
+              hreflang={l}
+              lang={l}
+            >
+              {l}
+            </a>
+          ))
+        }
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const storageKey = 'helvetikaframe:lang';
+  const header = document.querySelector('[data-current-lang]');
+  const toggle = document.querySelector('[data-menu-toggle]');
+  const panel = document.querySelector('[data-mobile-nav]');
+
+  if (header instanceof HTMLElement) {
+    const currentLang = header.dataset.currentLang;
+    if (currentLang) {
+      localStorage.setItem(storageKey, currentLang);
+    }
+  }
+
+  document.querySelectorAll('[data-lang-switch]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (link instanceof HTMLElement) {
+        const nextLang = link.dataset.langSwitch;
+        if (nextLang) {
+          localStorage.setItem(storageKey, nextLang);
+        }
+      }
+    });
+  });
+
+  if (toggle && panel) {
+    toggle.addEventListener('click', () => {
+      const open = panel.classList.toggle('hidden') === false;
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+  }
+</script>

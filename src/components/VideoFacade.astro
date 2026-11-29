@@ -1,0 +1,115 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { ActiveLang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+import { siteImages } from '../lib/images';
+
+interface Props {
+  lang: ActiveLang;
+  provider?: 'vimeo' | 'bunny' | 'youtube';
+  videoId?: string;
+  title: string;
+  posterAlt?: string;
+  poster?: ImageMetadata;
+  aspectRatio?: '16:9' | '2.39:1' | '4:3' | '1.85:1';
+}
+
+const {
+  lang,
+  provider,
+  videoId,
+  title,
+  posterAlt,
+  poster = siteImages.archive,
+  aspectRatio = '16:9',
+} = Astro.props;
+const t = useTranslations(lang);
+
+const ratioClass =
+  aspectRatio === '2.39:1'
+    ? 'frame-ratio-239'
+    : aspectRatio === '4:3'
+      ? 'aspect-[4/3]'
+      : 'frame-ratio-169';
+
+function embedSrc(): string | null {
+  if (!provider || !videoId) return null;
+  if (provider === 'vimeo') {
+    return `https://player.vimeo.com/video/${videoId}?autoplay=1&title=0&byline=0&portrait=0`;
+  }
+  if (provider === 'bunny') {
+    return `https://iframe.mediadelivery.net/embed/${videoId}?autoplay=true`;
+  }
+  return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+}
+
+const src = embedSrc();
+---
+
+{
+  src ? (
+    <div
+      class:list={['relative overflow-hidden bg-bg-surface', ratioClass]}
+      data-video-facade
+      data-embed-src={src}
+      data-title={title}
+    >
+      <button
+        type="button"
+        class="group absolute inset-0 z-10 flex w-full cursor-pointer flex-col items-center justify-center gap-3 border-0 bg-transparent p-0 text-text-primary"
+        data-facade-play
+        aria-label={t('video.play')}
+      >
+        <Image
+          src={poster}
+          alt={posterAlt ?? title}
+          class="absolute inset-0 h-full w-full object-cover"
+          widths={[960, 1440, 1920]}
+          sizes="100vw"
+        />
+        <span class="absolute inset-0 bg-bg-primary/45 transition-colors duration-200 group-hover:bg-bg-primary/30" />
+        <span class="relative z-10 font-display text-sm tracking-[-0.01em]">
+          {t('video.play')}
+        </span>
+      </button>
+      <p class="sr-only">{t('video.privacy')}</p>
+    </div>
+  ) : (
+    <div class:list={['relative overflow-hidden bg-bg-surface', ratioClass]}>
+      <Image
+        src={poster}
+        alt={posterAlt ?? title}
+        class="h-full w-full object-cover"
+        widths={[960, 1440, 1920]}
+        sizes="100vw"
+      />
+    </div>
+  )
+}
+
+{
+  src && (
+    <script>
+      document.querySelectorAll('[data-video-facade]').forEach((root) => {
+        const btn = root.querySelector('[data-facade-play]');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const embedSrc = root.getAttribute('data-embed-src');
+          const title = root.getAttribute('data-title') ?? 'Video';
+          if (!embedSrc) return;
+          const iframe = document.createElement('iframe');
+          iframe.src = embedSrc;
+          iframe.title = title;
+          iframe.allow =
+            'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+          iframe.allowFullscreen = true;
+          iframe.loading = 'eager';
+          iframe.className = 'absolute inset-0 h-full w-full border-0';
+          root.innerHTML = '';
+          root.appendChild(iframe);
+        });
+      });
+    </script>
+  )
+}

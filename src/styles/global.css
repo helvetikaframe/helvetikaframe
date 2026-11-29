@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-surface: var(--bg-surface);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-accent-primary: var(--accent-primary);
+  --color-border-subtle: var(--border-subtle);
+
+  /* System Helvetica — brand-aligned, privacy-clean (no webfont requests) */
+  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+:root {
+  --bg-primary: #0d0e11;
+  --bg-surface: #14161a;
+  --text-primary: #f2f2f0;
+  --text-secondary: #8b9099;
+  --accent-primary: #d93829;
+  --border-subtle: #23262e;
+
+  --ease-out-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 200ms;
+  --duration-base: 280ms;
+
+  --grid-gutter: clamp(1.25rem, 3.5vw, 2.75rem);
+  --content-max: 68rem;
+  --prose-max: 62ch;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: #2a2e38;
+  color: var(--text-primary);
+}
+
+:focus-visible {
+  outline: 1px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color var(--duration-fast) var(--ease-out-editorial);
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.prose-measure {
+  max-width: var(--prose-max);
+}
+
+.swiss-container {
+  width: min(100% - (var(--grid-gutter) * 2), var(--content-max));
+  margin-inline: auto;
+}
+
+.meta-label {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.status-badge {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.frame-ratio-169 {
+  aspect-ratio: 16 / 9;
+}
+
+.frame-ratio-239 {
+  aspect-ratio: 2.39 / 1;
+}
+
+.editorial-link {
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-secondary) 45%, transparent);
+  transition: border-color var(--duration-fast) var(--ease-out-editorial);
+}
+
+.editorial-link:hover {
+  border-bottom-color: var(--text-primary);
+}
+
+.btn-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border-bottom: 1px solid var(--text-primary);
+  padding-bottom: 0.15rem;
+  transition: opacity var(--duration-fast) var(--ease-out-editorial);
+}
+
+.btn-text:hover {
+  opacity: 0.7;
+}
+
+.btn-quiet {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  color: var(--text-secondary);
+  border-bottom: 1px solid transparent;
+  padding-bottom: 0.15rem;
+  transition:
+    color var(--duration-fast) var(--ease-out-editorial),
+    border-color var(--duration-fast) var(--ease-out-editorial);
+}
+
+.btn-quiet:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--border-subtle);
+}
+
+@supports (scrollbar-width: thin) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-subtle) transparent;
+  }
+}

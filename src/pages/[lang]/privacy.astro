@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { activeLanguages, type ActiveLang } from '../../i18n/ui';
+import { isActiveLang, useTranslations } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return activeLanguages.map((lang) => ({ params: { lang } }));
+}
+
+const { lang: langParam } = Astro.params;
+if (!langParam || !isActiveLang(langParam)) {
+  return Astro.redirect('/en/');
+}
+const lang = langParam as ActiveLang;
+const t = useTranslations(lang);
+const de = lang === 'de';
+const fr = lang === 'fr';
+---
+
+<BaseLayout
+  lang={lang}
+  title={t('privacy.title')}
+  description={
+    de
+      ? 'Datenschutzerklärung von Helvetika Frame gemäss Schweizer nDSG.'
+      : fr
+        ? 'Politique de confidentialité pour Helvetika Frame sous la LPD suisse.'
+        : 'Privacy policy for Helvetika Frame under the Swiss nDSG.'
+  }
+>
+  <section>
+    <div class="swiss-container max-w-3xl py-14 sm:py-20">
+      <h1 class="font-display text-4xl font-medium tracking-[-0.035em]">{t('privacy.title')}</h1>
+      <p class="mt-3 text-[0.8125rem] text-text-secondary">
+        {de ? 'nDSG · Schweiz' : fr ? 'LPD · Suisse' : 'nDSG · Switzerland'}
+      </p>
+      <p class="mt-4 text-sm text-text-secondary">
+        {de
+          ? 'Stand: November 2026'
+          : fr
+            ? 'Mise à jour : novembre 2026'
+            : 'Last updated: November 2026'}
+      </p>
+
+      <div class="mt-12 space-y-10 text-sm leading-relaxed text-text-secondary">
+        <section>
+          <h2 class="font-display text-lg tracking-[-0.015em] text-text-primary">
+            1. {de ? 'Verantwortliche Stelle' : fr ? 'Responsable du traitement' : 'Controller'}
+          </h2>
+          <p class="mt-3">
+            Helvetika Frame<br />
+            [
+              PLACEHOLDER: {de ? 'Adresse gemäss Impressum' : fr ? 'Adresse selon les Mentions legales' : 'Address according to legal notice'}
+            ]<br />
+            <a class="editorial-link" href="mailto:studio@helvetikaframe.ch"
+              >studio@helvetikaframe.ch</a
+            >
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg tracking-[-0.015em] text-text-primary">
+            2. {de ? 'Grundsatz' : fr ? 'Principe' : 'Principle'}
+          </h2>
+          <p class="mt-3">
+            {
+              de
+                ? 'Diese Website ist als statische Informationsseite konzipiert. Wir erheben keine personenbezogenen Daten über Tracking-Cookies, Analyse-Tools oder eingebettete Social-Media-Plugins. Externe Videoplayer (z. B. Vimeo) werden erst nach ausdrücklicher Nutzeraktion (Klick) geladen.'
+                : fr
+                  ? 'Ce site est conçu comme une page d’information statique. Nous ne collectons aucune donnée personnelle via des cookies de suivi, des outils d’analyse ou des plugins sociaux intégrés. Les lecteurs vidéo externes (p. ex. Vimeo) se chargent uniquement après une action explicite de l’utilisateur (clic).'
+                  : 'This website is a static information site. We do not collect personal data via tracking cookies, analytics tools, or embedded social plugins. External video players (e.g. Vimeo) load only after an explicit user action (click).'
+            }
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg tracking-[-0.015em] text-text-primary">
+            3. {de ? 'Hosting und Logdaten' : fr ? 'Hébergement et données de journal' : 'Hosting and log data'}
+          </h2>
+          <p class="mt-3">
+            {
+              de
+                ? 'Beim Aufruf der Website können beim Hosting-Anbieter technisch notwendige Server-Logdaten anfallen (z. B. IP-Adresse, Zeitpunkt, angeforderte Ressource, User-Agent). Die Verarbeitung dient der Betriebssicherheit und erfolgt gestützt auf unser berechtigtes Interesse bzw. gesetzliche Pflichten. [PLACEHOLDER: Hosting-Anbieter und Standort der Server].'
+                : fr
+                  ? 'Lors de la consultation du site, le fournisseur d’hébergement peut traiter des journaux techniques nécessaires (p. ex. adresse IP, heure, ressource demandée, agent utilisateur). Ce traitement soutient la sécurité opérationnelle et s’appuie sur notre intérêt légitime ou sur des obligations légales. [PLACEHOLDER: fournisseur d’hébergement et localisation des serveurs].'
+                  : 'When you visit the site, the hosting provider may process technically necessary server logs (e.g. IP address, time, requested resource, user agent). Processing supports operational security and is based on our legitimate interest or legal duties. [PLACEHOLDER: hosting provider and server location].'
+            }
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg tracking-[-0.015em] text-text-primary">
+            4. {de ? 'Kontaktaufnahme' : fr ? 'Prise de contact' : 'Contact'}
+          </h2>
+          <p class="mt-3">
+            {
+              de
+                ? 'Wenn Sie uns per E-Mail oder über das Kontaktformular (mailto-Weiterleitung) kontaktieren, verarbeiten wir die von Ihnen mitgeteilten Angaben zur Bearbeitung der Anfrage. Eine Speicherung auf unseren Webservern findet über das Formular nicht statt.'
+                : fr
+                  ? 'Si vous nous contactez par e-mail ou via le formulaire de contact (redirection mailto), nous traitons les informations que vous fournissez pour traiter la demande. Le formulaire ne stocke pas de données sur nos serveurs web.'
+                  : 'If you contact us by email or via the contact form (mailto handoff), we process the details you provide to handle the inquiry. The form does not store data on our web servers.'
+            }
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg tracking-[-0.015em] text-text-primary">
+            5. {de ? 'Drittanbieter-Videos' : fr ? 'Vidéos de tiers' : 'Third-party video'}
+          </h2>
+          <p class="mt-3">
+            {
+              de
+                ? 'Trailer können über einen Privacy-Facade eingebunden sein. Erst nach Klick verbindet sich Ihr Browser mit dem jeweiligen Anbieter (z. B. Vimeo, Bunny Stream). Es gelten deren Datenschutzbestimmungen.'
+                : fr
+                  ? 'Les bandes-annonces peuvent être intégrées via une interface de confidentialité. Ce n’est qu’après votre clic que votre navigateur se connecte au fournisseur (p. ex. Vimeo, Bunny Stream). Leurs conditions de confidentialité s’appliquent alors.'
+                  : 'Trailers may use a privacy facade. Only after you click does your browser connect to the provider (e.g. Vimeo, Bunny Stream). Their privacy terms then apply.'
+            }
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg tracking-[-0.015em] text-text-primary">
+            6. {de ? 'Ihre Rechte' : fr ? 'Vos droits' : 'Your rights'}
+          </h2>
+          <p class="mt-3">
+            {
+              de
+                ? 'Nach dem schweizerischen Datenschutzgesetz (nDSG) haben Sie insbesondere das Recht auf Auskunft, Berichtigung und Herausgabe bzw. Übertragung Ihrer Daten sowie das Recht, die Bearbeitung einzuschränken oder zu widersprechen, soweit anwendbar. Anfragen an studio@helvetikaframe.ch. Sie können sich auch beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) beschweren.'
+                : fr
+                  ? 'En vertu de la loi fédérale suisse sur la protection des données (LPD), vous disposez notamment des droits d’accès, de rectification et de portabilité des données, ainsi que du droit de restreindre ou de vous opposer au traitement lorsque cela s’applique. Contactez studio@helvetikaframe.ch. Vous pouvez également déposer une plainte auprès du Préposé fédéral à la protection des données et à la transparence (PFPDT).'
+                  : 'Under the Swiss Federal Act on Data Protection (nDSG) you have, in particular, rights of access, rectification, and data portability, as well as rights to restrict or object to processing where applicable. Contact studio@helvetikaframe.ch. You may also lodge a complaint with the Federal Data Protection and Information Commissioner (FDPIC).'
+            }
+          </p>
+        </section>
+
+        <section>
+          <h2 class="font-display text-lg tracking-[-0.015em] text-text-primary">
+            7. {de ? 'Änderungen' : fr ? 'Modifications' : 'Changes'}
+          </h2>
+          <p class="mt-3">
+            {
+              de
+                ? 'Wir können diese Erklärung anpassen, wenn sich Angebot oder Rechtslage ändern. Die aktuelle Fassung ist stets auf dieser Seite abrufbar.'
+                : fr
+                  ? 'Nous pouvons adapter la présente déclaration lorsque notre offre ou le cadre juridique change. La version actuelle est toujours disponible sur cette page.'
+                  : 'We may update this policy when our offering or the legal framework changes. The current version is always available on this page.'
+            }
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
